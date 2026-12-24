@@ -1,0 +1,23 @@
+{% extends "blogs/base.html" %}
+{% block title %}{{ post.title }} | Personal Blog{% endblock %}
+{% block content %}
+  <article class="article">
+    <a class="back" href="{% url 'home' %}">&larr; Back to all posts</a>
+    <div class="post-meta">
+      <time datetime="{{ post.date_added|date:'c' }}">{{ post.date_added|date:"Y-m-d H:i" }}</time>
+      <span class="dot">&middot;</span>
+      <span>by {{ post.owner.username }}</span>
+    </div>
+    <h1>{{ post.title }}</h1>
+    <div class="article-body">{{ post.text|linebreaks }}</div>
+    <div class="article-actions">
+      {% if is_owner %}
+        <a class="btn btn-primary" href="{% url 'edit_post' post.pk %}">Edit this post</a>
+      {% elif user.is_authenticated %}
+        <span class="hint">Only {{ post.owner.username }} can edit this post.</span>
+      {% else %}
+        <a class="hint" href="{% url 'login' %}">Sign in as the author to edit.</a>
+      {% endif %}
+    </div>
+  </article>
+{% endblock %}

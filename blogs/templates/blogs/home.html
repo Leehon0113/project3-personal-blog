@@ -1,0 +1,41 @@
+{% extends "blogs/base.html" %}
+{% block title %}Home | Personal Blog{% endblock %}
+{% block content %}
+  <!-- Public introduction: visitors meet the author without signing in -->
+  <section class="hero">
+    <p class="eyebrow">Hello, welcome</p>
+    <h1>{{ author_name }}</h1>
+    <p class="bio">{{ author_bio }}</p>
+    <div class="hero-actions">
+      {% if user.is_authenticated %}
+        <a class="btn btn-primary" href="{% url 'new_post' %}">Write a new post</a>
+      {% else %}
+        <a class="btn btn-primary" href="{% url 'login' %}">Sign in to write</a>
+      {% endif %}
+      <span class="hint">All posts are public &mdash; no sign-in needed to read.</span>
+    </div>
+  </section>
+
+  <!-- Chronological list of every post with title, date and full-text link -->
+  <section class="posts">
+    <h2>All Posts <span class="count">({{ posts|length }})</span></h2>
+    {% if posts %}
+      <ul class="post-list">
+        {% for post in posts %}
+          <li class="post-card">
+            <div class="post-meta">
+              <time datetime="{{ post.date_added|date:'c' }}">{{ post.date_added|date:"Y-m-d H:i" }}</time>
+              <span class="dot">&middot;</span>
+              <span>by {{ post.owner.username }}</span>
+            </div>
+            <h3><a href="{% url 'post_detail' post.pk %}">{{ post.title }}</a></h3>
+            <p class="excerpt">{{ post.text|truncatewords:35 }}</p>
+            <a class="read-more" href="{% url 'post_detail' post.pk %}">Read full text &rarr;</a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">No posts yet. Sign in and publish the first one!</p>
+    {% endif %}
+  </section>
+{% endblock %}

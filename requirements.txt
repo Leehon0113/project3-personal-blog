@@ -1,0 +1,3 @@
+# Project 3 - Personal Blog (Django)
+# Python 3.10+ (tested on Python 3.13)
+Django>=5.2,<6.0
