@@ -1,48 +1,52 @@
-# Project 3 — Personal Blog (Django)
+# 项目三 —— 个人博客（Django）
 
-A public personal blog built with Django: visitors meet the author and read every dated post without signing in; signed-in users publish posts; only the post's owner can edit it.
+使用 Django 实现的个人博客：游客无需登录即可认识作者、按日期浏览并阅读全部文章；登录后可发布文章；只有文章作者本人可以编辑自己的文章。
 
-## Requirements
-- Python 3.10+ (tested on 3.13)
-- Django 5.2 (`pip install -r requirements.txt`)
+## 环境要求
+- Python 3.10 及以上（已在 Python 3.13 验证）
+- Django 5.2（见 `requirements.txt`）
 
-## Run locally
+## 本地运行
 ```bash
 cd project3-blog
 python -m venv .venv
-# Windows: .venv\Scripts\activate   |   macOS/Linux: source .venv/bin/activate
+# Windows 激活：.venv\Scripts\activate    macOS/Linux：source .venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
-python manage.py seed_demo          # creates demo accounts + 2 initial posts
+python manage.py seed_demo          # 创建演示账号与两篇初始文章
 python manage.py runserver
 ```
-Open <http://127.0.0.1:8000/>. Admin site: <http://127.0.0.1:8000/admin/>.
+打开 <http://127.0.0.1:8000/> 查看首页；后台管理：<http://127.0.0.1:8000/admin/>。
 
-> You can also create the superuser manually with `python manage.py createsuperuser` and add posts in `/admin/`; the admin form automatically sets `owner` to the logged-in superuser.
+> 也可手动执行 `python manage.py createsuperuser` 创建超级用户，再进入 `/admin/` 添加文章；后台保存时会自动把当前超管设为文章 `owner`。
 
-## Demo accounts (created by `seed_demo`)
-| Username | Password | Role |
+## 演示账号（由 `seed_demo` 创建）
+| 用户名 | 密码 | 说明 |
 |---|---|---|
-| `admin` | `admin123456` | Django superuser (`/admin/`) |
-| `Mina` | `mina123456` | Author of the two initial posts |
-| `Kai` | `kai123456` | Second account for ownership test |
+| `admin` | `admin123456` | Django 超级用户，可进入 `/admin/` |
+| `Mina` | `mina123456` | 两篇初始文章的作者 |
+| `Kai` | `kai123456` | 第二个账号，用于验证越权编辑被拒 |
 
-## Structure
-- `Blog/` — Django project (`settings.py`, `urls.py`)
-- `blogs/models.py` — `BlogPost(title, text, date_added, owner)`
-- `blogs/forms.py` — `NewPostForm` and `EditPostForm` (two separate forms)
-- `blogs/views.py` — public `home`/`post_detail`, `@login_required` `new_post`, owner-checked `edit_post`
-- `blogs/templates/blogs/` + `blogs/static/blogs/style.css` — pages and styling
-- `blogs/tests.py` — 4 acceptance tests for the guest / Mina / Kai access rules
-- `evidence/` — page-flow illustration and screenshots of the working site
+## 目录结构
+- `Blog/` —— Django 项目配置（`settings.py`、`urls.py`）
+- `blogs/models.py` —— 文章模型 `BlogPost(title, text, date_added, owner)`
+- `blogs/forms.py` —— 两个独立表单：`NewPostForm`、`EditPostForm`
+- `blogs/views.py` —— 首页、详情、新建、编辑及所有者校验
+- `blogs/templates/blogs/` 与 `blogs/static/blogs/` —— 页面模板与样式
+- `blogs/tests.py` —— 覆盖四条访问规则的 4 个自动化测试
+- `blogs/management/commands/seed_demo.py` —— 一键生成演示数据
+- `evidence/` —— 页面流程图与网站运行截图
 
-## Access rules
-1. Guest can open `/` and every `/posts/<id>/` (all posts public).
-2. Guest visiting `/posts/new/` or `/posts/<id>/edit/` is redirected to `/login/`.
-3. Signed-in user publishes via `NewPostForm` (`owner = request.user`), and edits their own post via `EditPostForm(instance=post)` — the same row is updated.
-4. `edit_post` compares `post.owner` with `request.user` **before** processing the form; a different account receives HTTP 403 and the database row is unchanged.
+## 访问权限规则
+1. **游客**：可打开 `/` 与 `/posts/<id>/` 阅读全部文章；访问新建或编辑页会跳转到 `/login/`。
+2. **登录用户**：通过 `NewPostForm` 发布文章，`owner` 由 `request.user` 自动绑定，不接受表单传入。
+3. **作者本人**：通过 `EditPostForm(instance=post)` 编辑，保存时更新同一条记录，`owner` 与 `date_added` 不变。
+4. **非作者**：`edit_post` 在处理表单前检查 `post.owner == request.user`，不一致直接返回 HTTP 403，数据库不改动。
 
-## Verify
+## 验证
 ```bash
-python manage.py test blogs
+python manage.py test blogs       # 预期输出：Ran 4 tests ... OK
 ```
+
+## 说明
+`db.sqlite3` 不纳入版本管理，首次运行按上面步骤执行 `migrate` 与 `seed_demo` 即可生成完整的演示数据与两篇初始文章。
